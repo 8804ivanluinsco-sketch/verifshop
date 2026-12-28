@@ -1,0 +1,1089 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#073c76">
+  <title>Shop - Your local shopping experience</title>
+  <style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: page-exit .28s ease both; }
+    ::view-transition-new(root) { animation: page-enter .38s cubic-bezier(.22, .61, .36, 1) both; }
+    :root {
+      color-scheme: light;
+      --navy: #073c76;
+      --blue: #0878d1;
+      --blue-dark: #075fa8;
+      --orange: #ff7800;
+      --ink: #18334f;
+      --muted: #6f8193;
+      font-family: Roboto, "Segoe UI", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; overflow-x: hidden; color: var(--ink); background: #f3f7fb; }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .splash { position: fixed; z-index: 5; inset: 0; display: grid; place-items: center; background: var(--navy); transition: opacity .35s ease, visibility .35s ease; }
+    .splash.is-hidden { opacity: 0; visibility: hidden; }
+    .splash-brand { color: white; text-align: center; }
+    .splash-brand img { width: 164px; height: 164px; object-fit: contain; background: white; border-radius: 24px; }
+    .splash-brand p { margin: 12px 0 0; font-size: 13px; letter-spacing: .22em; text-transform: uppercase; }
+    .site-header { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(22px, calc((100vw - 1120px) / 2)); background: white; border-bottom: 1px solid #e7edf3; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: var(--navy); font-weight: 800; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 10px; }
+    .header-note { color: var(--muted); font-size: 13px; }
+    main { width: min(100% - 32px, 1020px); margin: 44px auto 72px; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 26px; align-items: start; }
+    .card, .side-card { background: white; border: 1px solid #e6edf3; border-radius: 20px; box-shadow: 0 12px 36px rgba(21, 57, 89, .07); }
+    .card { padding: clamp(24px, 5vw, 48px); }
+    .side-card { padding: 26px; }
+    .eyebrow { margin: 0 0 10px; color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; color: var(--navy); font-size: clamp(28px, 4vw, 38px); letter-spacing: -.035em; }
+    .intro { max-width: 560px; margin: 12px 0 30px; color: var(--muted); line-height: 1.65; }
+    .step { display: none; }
+    .step.is-active { display: block; animation: page-enter .38s cubic-bezier(.22, .61, .36, 1) both; }
+    @keyframes page-enter { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes page-exit { to { opacity: 0; } }
+    .field { margin: 22px 0; }
+    label { display: block; margin-bottom: 9px; color: #29445e; font-size: 14px; font-weight: 700; }
+    .phone-row { display: grid; grid-template-columns: minmax(170px, .9fr) 1.1fr; gap: 10px; }
+    input, select, textarea { width: 100%; min-height: 54px; padding: 13px 15px; color: var(--ink); background: white; border: 1px solid #cfdbe6; border-radius: 12px; outline: none; transition: border-color .15s ease, box-shadow .15s ease; }
+    textarea { min-height: 150px; resize: vertical; line-height: 1.55; }
+    input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(8, 120, 209, .13); }
+    input::placeholder, textarea::placeholder { color: #93a2b0; }
+    .hint { margin: 9px 0 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .consent { display: flex; align-items: flex-start; gap: 10px; margin: 20px 0; color: #556b7e; font-size: 13px; line-height: 1.5; }
+    .consent input { width: 18px; min-height: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--blue); flex: 0 0 auto; }
+    .consent label { margin: 0; color: inherit; font-weight: 400; }
+    .primary, .secondary { min-height: 54px; padding: 0 24px; border: 0; border-radius: 12px; font-weight: 800; transition: background .15s ease, transform .15s ease; }
+    .primary { width: 100%; color: white; background: #aab9c7; }
+    .primary.is-ready { background: var(--blue); }
+    .primary.is-ready:hover { background: var(--blue-dark); }
+    .primary:disabled { cursor: wait; opacity: .72; }
+    .secondary { color: var(--navy); background: #edf4fa; }
+    .secondary:hover { background: #e0edf7; }
+    .actions { display: flex; gap: 12px; margin-top: 24px; }
+    .actions .primary { flex: 1; }
+    .actions .secondary { min-width: 120px; }
+    .status { min-height: 20px; margin: 12px 0 0; color: #b13e36; font-size: 13px; line-height: 1.45; }
+    .sample-row { display: flex; gap: 18px; align-items: center; margin: 22px 0; padding: 18px; background: #f7f9fc; border: 1px solid #e4eaf0; border-radius: 14px; }
+    .sample-qr { width: 92px; height: 92px; flex: 0 0 auto; padding: 7px; background: white; border: 1px solid #dce4eb; border-radius: 8px; }
+    .sample-row strong { display: block; margin-bottom: 5px; color: var(--navy); }
+    .sample-row p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .side-card h2 { margin: 0 0 18px; color: var(--navy); font-size: 17px; }
+    .progress-list { display: grid; gap: 17px; margin: 0; padding: 0; list-style: none; }
+    .progress-list li { display: flex; align-items: center; gap: 11px; color: #8392a0; font-size: 13px; }
+    .progress-list li.is-current { color: var(--navy); font-weight: 700; }
+    .progress-list li.is-done { color: #18824e; }
+    .progress-dot { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid #d7e0e8; border-radius: 50%; font-size: 11px; }
+    .progress-list .is-current .progress-dot { color: white; background: var(--blue); border-color: var(--blue); }
+    .progress-list .is-done .progress-dot { color: white; background: #18824e; border-color: #18824e; }
+    .privacy-note { margin: 24px 0 0; padding-top: 18px; color: var(--muted); border-top: 1px solid #e9eef3; font-size: 12px; line-height: 1.55; }
+    .footer { margin: 26px 0 0; color: #8998a6; text-align: center; font-size: 12px; }
+    @media (max-width: 760px) {
+      .site-header { height: 64px; padding: 0 18px; }
+      .header-note { display: none; }
+      main { width: min(100% - 24px, 560px); margin: 20px auto 40px; }
+      .layout { grid-template-columns: 1fr; gap: 14px; }
+      .card { padding: 25px 21px; }
+      .side-card { order: -1; padding: 17px 19px; }
+      .side-card h2 { margin-bottom: 12px; font-size: 14px; }
+      .progress-list { grid-template-columns: repeat(4, 1fr); gap: 5px; }
+      .progress-list li { flex-direction: column; gap: 5px; text-align: center; font-size: 10px; }
+      .progress-dot { width: 23px; height: 23px; }
+      .privacy-note { margin-top: 17px; padding-top: 13px; }
+    }
+    @media (max-width: 430px) {
+      .phone-row { grid-template-columns: 1fr; }
+      .actions { flex-direction: column; }
+      .actions .secondary { min-height: 48px; }
+      .sample-row { align-items: flex-start; gap: 12px; padding: 13px; }
+      .sample-qr { width: 78px; height: 78px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+      ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01ms !important; }
+    }
+    .entry-hero { display: none; }
+    .flag-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+    .phone-entry { min-height: 100vh; min-height: 100svh; background: white; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
+    .phone-entry .site-header, .phone-entry .side-card { display: none; }
+    .phone-entry main { position: relative; width: 100%; min-height: 100vh; min-height: 100svh; margin: 0; padding: 1px 0 20px; }
+    .phone-entry .entry-hero { position: absolute; inset: 0 0 auto; display: flex; justify-content: center; height: clamp(255px, 40svh, 280px); padding-top: max(34px, 6svh); overflow: hidden; background: #07536b; }
+    .phone-entry .entry-hero, .order-page-header { clip-path: ellipse(115% 100% at 50% 0%); }
+    .phone-entry .entry-hero img { width: 100px; height: 100px; object-fit: contain; background: white; border-radius: 22px; }
+    .phone-entry .layout { display: block; position: relative; }
+    .phone-entry .card { position: relative; width: min(calc(100% - 40px), 500px); margin: clamp(150px, 27svh, 172px) auto 0; padding: 22px 20px 20px; border: 0; border-radius: 26px; box-shadow: 0 12px 30px rgba(0, 0, 0, .13); }
+    .phone-entry .eyebrow, .phone-entry .intro { display: none; }
+    .phone-entry h1 { color: #07536b; text-align: center; font-size: clamp(20px, 5.4vw, 23px); letter-spacing: -.02em; }
+    .phone-entry .field { margin: 20px 0 12px; }
+    .phone-entry .field > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+    .phone-entry .hint { display: none; }
+    .phone-entry .phone-row { grid-template-columns: 84px minmax(0, 1fr); gap: 10px; }
+    .phone-entry input, .phone-entry select { min-width: 0; min-height: 64px; padding: 12px; border: 2px solid #d0d1d3; border-radius: 19px; font-size: 16px; }
+    .phone-entry .country-picker { position: relative; min-width: 0; }
+    .phone-entry .phone-input-wrap { position: relative; min-width: 0; }
+    .phone-entry .phone-prefix { position: absolute; z-index: 1; top: 50%; left: 12px; transform: translateY(-50%); color: var(--ink); font-size: 15px; font-weight: 700; line-height: 1; pointer-events: none; }
+    .phone-entry .phone-input-wrap input { padding-left: 44px; }
+    .phone-entry .country-picker select { display: none; }
+    .phone-entry .country-trigger { width: 100%; min-height: 64px; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 8px; color: var(--ink); background: white; border: 2px solid #d0d1d3; border-radius: 19px; }
+    .phone-entry .country-trigger:focus-visible, .phone-entry .country-option:focus-visible { outline: 3px solid rgba(8, 120, 209, .28); outline-offset: 2px; }
+    .phone-entry .country-flag { width: 30px; height: 30px; flex: 0 0 auto; border-radius: 50%; clip-path: circle(50% at 50% 50%); box-shadow: 0 0 0 1px #d4d7da; }
+    .phone-entry .country-chevron { width: 10px; height: 10px; fill: none; stroke: #78828a; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    .phone-entry .country-menu { position: absolute; z-index: 6; top: calc(100% + 4px); left: 0; width: min(320px, calc(100vw - 48px)); padding: 17px 15px 14px; background: white; border: 1px solid var(--navy); border-radius: 24px; box-shadow: 0 16px 34px rgba(0, 0, 0, .18); }
+    .phone-entry .country-menu[hidden] { display: none; }
+    .phone-entry .country-menu h2 { margin: 0 0 10px; padding: 0 6px; color: #141d27; font-size: 16px; font-weight: 700; }
+    .phone-entry .country-options { max-height: 218px; overflow-y: auto; overscroll-behavior: contain; }
+    .phone-entry .country-option { width: 100%; min-height: 48px; display: flex; align-items: center; gap: 14px; padding: 6px 10px; color: #243444; background: white; border: 0; border-radius: 24px; text-align: left; font-size: 14px; }
+    .phone-entry .country-option:hover, .phone-entry .country-option[aria-selected="true"] { background: #f0f5f9; }
+    .phone-entry .country-option[aria-selected="true"] { color: var(--navy); font-weight: 700; }
+    .phone-entry .consent { align-items: center; margin: 0; color: #47687a; font-size: 12px; line-height: 1.45; }
+    .phone-entry .consent label { color: inherit; text-align: center; }
+    .phone-entry .consent input { width: 18px; min-height: 18px; height: 18px; padding: 0; border: 0; border-radius: 4px; }
+    .entry-consent { display: none; }
+    .phone-entry .entry-consent { display: block; width: min(calc(100% - 56px), 440px); margin: 18px auto 0; color: #47687a; font-size: 13px; line-height: 1.5; text-align: center; }
+    .phone-entry .footer { position: fixed; z-index: 2; right: 0; bottom: calc(4px + env(safe-area-inset-bottom)); left: 0; margin: 0; padding: 4px 12px; background: white; }
+    .phone-entry #phone-next { position: fixed; z-index: 2; bottom: calc(42px + env(safe-area-inset-bottom)); left: 50%; width: min(calc(100% - 64px), 435px); min-height: 64px; transform: translateX(-50%); border-radius: 40px; color: #666b73; background: #e5e6e9; font-size: 16px; font-weight: 700; text-transform: uppercase; }
+    .phone-entry #phone-next.is-ready { color: white; background: var(--blue); }
+    .phone-entry #phone-next.is-ready:hover { background: var(--blue-dark); }
+    .phone-entry #phone-next:disabled { cursor: not-allowed; opacity: 1; }
+    .phone-entry #phone-error { position: fixed; z-index: 3; bottom: calc(112px + env(safe-area-inset-bottom)); left: 50%; width: min(calc(100% - 40px), 500px); transform: translateX(-50%); text-align: center; }
+    .order-entry { min-height: 100vh; min-height: 100svh; overflow: hidden; background: #f5f8fb; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
+    .order-entry .site-header { display: none; }
+    .order-entry .side-card, .order-entry .entry-consent { display: none; }
+    .order-entry .footer { position: fixed; z-index: 4; inset: auto 0 0; height: 40px; display: grid; place-items: center; margin: 0; background: white; border-top: 1px solid #e7edf3; }
+    .order-entry main { position: fixed; inset: 0 0 40px; width: 100%; height: auto; min-height: 0; margin: 0; padding: 0; overflow-y: auto; }
+    .order-entry .layout { display: block; height: 100%; }
+    .order-entry .card { position: relative; width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none; background: #f5f8fb; }
+    .order-entry .step.is-active { height: 100%; min-height: 100%; }
+    .order-page-header { position: absolute; z-index: 0; inset: 0 0 auto; height: clamp(230px, 30svh, 280px); display: flex; flex-direction: column; align-items: center; gap: 9px; padding: max(28px, env(safe-area-inset-top)) 16px 0; background: #07536b; }
+    .order-page-header img { width: 76px; height: 76px; object-fit: contain; background: white; border-radius: 18px; }
+    .order-page-header h1 { margin: 0; color: white; font-size: clamp(22px, 6vw, 28px); letter-spacing: 0; text-align: center; }
+    .order-card { position: relative; z-index: 1; width: min(calc(100% - 40px), 500px); margin: clamp(118px, 22svh, 170px) auto 0; padding: 24px 22px 22px; background: white; border: 0; border-radius: 24px; box-shadow: 0 12px 30px rgba(0, 0, 0, .13); }
+    .order-card h2 { margin: 0; color: #073c76; font-size: clamp(20px, 5.5vw, 24px); }
+    .order-card > p { margin: 10px 0 0; color: #6f8193; font-size: 14px; line-height: 1.55; }
+    .order-card .field { margin: 18px 0 0; }
+    .order-card textarea { min-height: 170px; border-radius: 14px; }
+    .order-card .primary { margin-top: 18px; }
+    .order-card .status { margin-top: 10px; }
+    .order-list-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px; }
+    .order-list-meta .hint { margin: 0; font-size: 12px; }
+    .order-countdown { flex: 0 0 auto; margin: 0; color: #07536b; font-size: 13px; font-variant-numeric: tabular-nums; font-weight: 800; }
+    .order-countdown.is-expired { color: #b13e36; }
+    .order-timer-message { min-height: 0; margin: 5px 0 0; color: #6f8193; font-size: 12px; line-height: 1.4; }
+    .order-bottom-wave { position: fixed; z-index: 0; inset: auto 0 40px; height: 64px; pointer-events: none; }
+    .order-bottom-wave svg { display: block; width: 100%; height: 100%; }
+    .order-loader { min-height: 300px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .order-spinner { width: 42px; height: 42px; margin-bottom: 18px; border: 4px solid #dce9f5; border-top-color: var(--blue); border-radius: 50%; animation: order-spin .8s linear infinite; }
+    .order-loader h2 { margin: 0; }
+    .order-loader p { max-width: 340px; }
+    .offer-card .offer-intro { margin: 10px 0 0; color: #6f8193; font-size: 14px; line-height: 1.55; text-align: center; }
+    .offer-code-field { position: relative; width: min(100%, 330px); margin: 0 auto; }
+    .offer-code-boxes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; pointer-events: none; }
+    .offer-code-box { aspect-ratio: 1; display: grid; place-items: center; color: #07536b; background: #f6fbfd; border: 2px solid #d4dfe7; border-radius: 16px; box-shadow: 0 4px 10px rgba(7, 60, 118, .06); font-size: 27px; font-weight: 800; transition: border-color .18s ease, background-color .18s ease, box-shadow .18s ease; }
+    .offer-code-box.is-filled { background: #eaf6f9; border-color: #83b4c1; }
+    .offer-code-field:focus-within .offer-code-box.is-current { background: #fffdf0; border-color: #ffcf00; box-shadow: 0 0 0 3px rgba(255, 207, 0, .22); }
+    .offer-code-field.is-invalid .offer-code-box { background: #fff7f6; border-color: #b13e36; box-shadow: 0 0 0 2px rgba(177, 62, 54, .08); }
+    .offer-code-field input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; padding: 0; opacity: 0; cursor: text; }
+    .offer-code-hint { margin: 12px 0 0; color: #6f8193; font-size: 12px; line-height: 1.45; text-align: center; }
+    .offer-card .offer-actions { display: grid; gap: 8px; margin-top: 22px; }
+    .offer-card .offer-actions .primary { min-height: 54px; border-radius: 32px; }
+    .offer-card .offer-actions .primary:disabled { cursor: not-allowed; opacity: .65; }
+    .offer-card .offer-actions .secondary { min-height: 44px; color: #07536b; background: transparent; border: 0; font-size: 14px; }
+    .offer-card .status { min-height: 0; margin: 8px 0 0; text-align: center; }
+    .offer-card .status.is-warning { font-weight: 600; }
+    .offer-card .status.is-pending { color: #07536b; }
+    .offer-code-field.is-invalid .offer-code-box.is-current { border-color: #b13e36; box-shadow: 0 0 0 3px rgba(177, 62, 54, .14); }
+    @keyframes order-spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .order-spinner { animation-duration: 2s; } }
+    .referral-entry { min-height: 100vh; min-height: 100svh; overflow-x: hidden; background: #07536b; font-family: Roboto, "Segoe UI", Arial, sans-serif; }
+    .referral-entry .site-header, .referral-entry .side-card, .referral-entry .entry-consent, .referral-entry .footer { display: none; }
+    .referral-entry main { width: min(100%, 584px); min-height: 100vh; min-height: 100svh; margin: 0 auto; padding: 0; }
+    .referral-entry .layout { display: block; }
+    .referral-entry .card { position: relative; width: 100%; min-height: 100vh; min-height: 100svh; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none; background: #07536b; }
+    .referral-entry .step.is-active { position: relative; min-height: 100vh; min-height: 100svh; }
+    .referral-page-header { position: absolute; z-index: 2; inset: 0 0 auto; display: flex; align-items: center; gap: 18px; padding: max(52px, calc(env(safe-area-inset-top) + 20px)) 22px 0; color: white; transition: background-color .32s ease, min-height .32s ease; }
+    .referral-page-header img { width: 64px; height: 64px; flex: 0 0 auto; padding: 3px; object-fit: contain; background: white; border-radius: 9px; }
+    .referral-page-header h1 { color: white; font-size: 20px; font-weight: 800; letter-spacing: 0; }
+    .referral-bell { width: 30px; height: 34px; margin-left: auto; fill: none; stroke: #ffcf00; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+    .referral-content { position: absolute; z-index: 1; inset: 16svh 0 auto; display: flex; flex-direction: column; align-items: center; padding: 0 20px; transition: top .32s ease; }
+    .referral-reward-card { width: min(336px, 56vw); height: clamp(300px, 37.5svh, 504px); max-height: 504px; display: flex; flex-direction: column; align-items: center; padding: 18px 20px; color: white; background: #003c5c; border-radius: 24px; transition: height .32s ease; }
+    .referral-qr-panel { --referral-scan-height: clamp(48px, 5.8svh, 74px); position: relative; width: 100%; height: 78%; flex: 0 0 78%; margin-bottom: 18px; overflow: hidden; background: white; border-radius: 18px; transition: height .32s ease, flex-basis .32s ease; }
+    .referral-qr-window { position: absolute; inset: 0 0 calc(21px + var(--referral-scan-height)); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .referral-sample-qr { width: min(82%, 220px); height: auto; aspect-ratio: 1; flex: 0 0 auto; background: white; }
+    .referral-scan-button { position: absolute; z-index: 1; bottom: 13px; left: 50%; width: min(85%, 220px); min-height: var(--referral-scan-height); display: flex; align-items: center; justify-content: center; gap: 12px; padding: 0 18px; transform: translateX(-50%); color: #111; background: #ffcf00; border: 0; border-radius: 40px; font-size: 17px; font-weight: 800; }
+    .referral-scan-button:disabled { cursor: not-allowed; opacity: 1; }
+    .referral-scan-button svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; }
+    .referral-balance-row { min-height: 0; flex: 1; display: flex; align-items: center; justify-content: center; gap: 10px; color: white; font-size: 22px; font-weight: 800; letter-spacing: .03em; }
+    .referral-balance-toggle { width: 34px; height: 34px; display: grid; place-items: center; padding: 0; color: #b8d5df; background: transparent; border: 0; border-radius: 50%; }
+    .referral-balance-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .referral-demo-note { margin: 12px 0 0; color: #8bb8c5; font-size: 12px; text-align: center; }
+    .referral-form { position: absolute; z-index: 2; inset: 62svh 0 auto; height: 38svh; margin: 0; padding: 2.4svh 20px calc(10px + env(safe-area-inset-bottom)); overflow-y: auto; background: white; border-radius: 42px 42px 0 0; box-shadow: 0 -8px 28px rgba(0, 0, 0, .08); transition: top .32s ease, height .32s ease, padding .32s ease; }
+    .referral-field { position: relative; margin: 0; }
+    .referral-field > label { position: absolute; z-index: 1; top: -10px; left: 18px; margin: 0; padding: 0 7px; color: #07536b; background: white; font-size: 16px; font-weight: 500; }
+    .referral-input-wrap { position: relative; }
+    .referral-input-wrap input { min-height: 82px; padding: 12px 58px 12px 18px; border: 2px solid #07536b; border-radius: 22px; font-size: 18px; letter-spacing: .16em; }
+    .referral-input-wrap input:focus { border-color: #07536b; box-shadow: 0 0 0 3px rgba(7, 83, 107, .13); }
+    .referral-toggle { position: absolute; top: 50%; right: 12px; width: 44px; height: 44px; display: grid; place-items: center; transform: translateY(-50%); color: #07536b; background: transparent; border: 0; border-radius: 50%; }
+    .referral-toggle:focus-visible { outline: 3px solid rgba(8, 120, 209, .28); }
+    .referral-toggle svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+    .referral-field .hint { margin-top: 6px; color: #556b7e; font-size: 10px; }
+    .referral-actions { margin-top: 8px; }
+    .referral-form .primary { min-height: 56px; border-radius: 40px; color: white; background: #aaa; font-size: 17px; text-transform: uppercase; }
+    .referral-form .primary:disabled { cursor: not-allowed; opacity: 1; }
+    .referral-form .primary.is-ready { color: #111; background: #ffcf00; }
+    .referral-form .primary.is-ready:hover { background: #f2c300; }
+    .referral-form .status { min-height: 0; margin: 4px 0 0; }
+    .referral-form .status.is-pending { color: #07536b; }
+    .referral-form .status.is-warning { font-weight: 600; }
+    .referral-input-wrap input[aria-invalid="true"],
+    .referral-input-wrap input[aria-invalid="true"]:focus { border-color: #b13e36; box-shadow: 0 0 0 3px rgba(177, 62, 54, .14); }
+    .referral-terms { margin: 10px 0 0; padding: 6px 14px 0; color: #626a70; border-top: 1px solid #dedede; font-size: 12px; line-height: 1.35; text-align: center; }
+    .referral-terms-link { color: #07536b; }
+    .referral-bottom-nav { position: absolute; z-index: 3; right: 0; bottom: calc(4px + env(safe-area-inset-bottom)); left: 0; display: grid; grid-template-columns: repeat(2, 1fr); justify-items: center; }
+    .referral-bottom-action { display: flex; flex-direction: column; align-items: center; gap: 5px; color: #626a70; font-size: 13px; }
+    .referral-bottom-icon { width: 40px; height: 40px; display: grid; place-items: center; color: #07536b; background: #ffcf00; border-radius: 50%; }
+    .referral-bottom-icon svg { width: 25px; height: 25px; fill: currentColor; }
+    .referral-entry.referral-keyboard-open .referral-page-header { min-height: 132px; background: #07536b; }
+    .referral-entry.referral-keyboard-open .referral-content { top: max(64px, calc(var(--referral-visible-height, 100svh) * .18)); }
+    .referral-entry.referral-keyboard-open .referral-reward-card { height: min(220px, max(170px, calc(var(--referral-visible-height, 100svh) * .46))); }
+    .referral-entry.referral-keyboard-open .referral-qr-panel { height: 85%; flex-basis: 85%; }
+    .referral-entry.referral-keyboard-open .referral-qr-window { bottom: 60px; }
+    .referral-entry.referral-keyboard-open .referral-demo-note,
+    .referral-entry.referral-keyboard-open .referral-field .hint { display: none; }
+    .referral-entry.referral-keyboard-open .referral-form { inset: max(180px, calc(var(--referral-visible-height, 100svh) * .5)) 0 auto; height: calc(var(--referral-visible-height, 100svh) - max(180px, calc(var(--referral-visible-height, 100svh) * .5))); min-height: 0; padding: 10px 20px; }
+    .referral-entry.referral-keyboard-open .referral-terms { margin-top: 8px; padding-top: 4px; transition: margin .32s ease, padding .32s ease; }
+    body.sim-entry { min-height: 100vh; min-height: 100svh; overflow: hidden; background: #fff; }
+    body.sim-entry .site-header, body.sim-entry .side-card, body.sim-entry .entry-consent, body.sim-entry .footer { display: none; }
+    body.sim-entry main { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100svh; min-height: 0; margin: 0; padding: 0; }
+    body.sim-entry .layout { display: block; height: 100%; }
+    body.sim-entry .card { width: 100%; height: 100%; margin: 0; padding: 0; overflow: hidden; border: 0; border-radius: 0; box-shadow: none; }
+    body.sim-entry .step.is-active { height: 100%; }
+    .sim-screen { position: relative; width: 100%; height: 100%; min-height: 560px; overflow: hidden; background: #fff; }
+    .sim-screen-header { position: absolute; z-index: 2; inset: 0 0 auto; height: 94px; display: flex; align-items: flex-start; justify-content: space-between; padding: max(32px, env(safe-area-inset-top)) max(28px, calc((100vw - 520px) / 2)) 0; }
+    .sim-screen-header button { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; color: #f4d522; background: transparent; border: 0; }
+    .sim-screen-header svg { width: 29px; height: 29px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 2.5; }
+    .sim-screen-panel { position: absolute; inset: 0 0 auto; height: 40.2%; min-height: 260px; max-height: 460px; background: #064579; border-radius: 0 0 46px 46px; }
+    .sim-illustration { position: absolute; z-index: 1; top: 22.7%; left: 50%; width: min(62vw, 362px); aspect-ratio: 1; display: grid; place-items: center; transform: translateX(-50%); background: #fff; border-radius: 50%; box-shadow: 0 12px 28px rgba(0, 0, 0, .12); }
+    .sim-illustration svg { width: 43%; height: 43%; }
+    .sim-copy { position: absolute; top: 64.8%; left: 50%; width: min(calc(100% - 40px), 470px); transform: translateX(-50%); text-align: center; }
+    .sim-copy h1 { color: #064579; font-size: clamp(26px, 6vw, 34px); letter-spacing: -.035em; }
+    .sim-copy p { margin: 26px 0 0; color: #6f7883; font-size: clamp(17px, 3.9vw, 22px); line-height: 1.6; }
+    .sim-next { position: absolute; bottom: max(6.2%, calc(env(safe-area-inset-bottom) + 46px)); left: 50%; width: min(calc(100% - 64px), 495px); min-height: 70px; transform: translateX(-50%); color: white; background: #064579; border: 0; border-radius: 40px; box-shadow: 0 3px 7px rgba(0, 0, 0, .2); font-size: 18px; font-weight: 700; text-transform: uppercase; }
+    .sim-next:hover { background: #053b69; }
+    .sim-system-nav { position: absolute; inset: auto 0 0; height: 22px; display: grid; place-items: center; background: #064579; }
+    .sim-system-nav span { width: min(32vw, 188px); height: 4px; border-radius: 4px; background: #b9c5cf; }
+    @media (max-width: 430px) {
+      .phone-entry .phone-row { grid-template-columns: 80px minmax(0, 1fr); }
+      .phone-entry .card { padding-right: 17px; padding-left: 17px; }
+      .sim-screen-header { padding-right: 22px; padding-left: 22px; }
+      .sim-copy p { margin-top: 20px; }
+    }
+    @media (max-height: 650px) and (max-width: 760px) {
+      .order-page-header { gap: 6px; padding-top: max(18px, env(safe-area-inset-top)); }
+      .order-page-header img { width: 56px; height: 56px; }
+      .order-card { margin-top: clamp(118px, 22svh, 170px); padding: 16px 18px 14px; }
+      .order-card > p { margin-top: 7px; }
+      .order-card .field { margin-top: 14px; }
+      .order-card textarea { min-height: 100px; }
+      .order-card .primary { min-height: 48px; margin-top: 12px; }
+    }
+    @media (max-width: 760px) {
+      .order-entry main { inset: 0 0 40px; }
+    }
+  </style>
+</head>
+<body class="phone-entry">
+  <div class="splash" id="splash" aria-label="Welcome">
+    <div class="splash-brand">
+      <img src="store-logo.png" alt="Your Store logo">
+      <p>Your Store</p>
+    </div>
+  </div>
+  <svg class="flag-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="flag-UG" viewBox="0 0 30 20">
+      <path fill="#000" d="M0 0h30v3.33H0zM0 10h30v3.33H0z"/>
+      <path fill="#fcdc04" d="M0 3.33h30v3.34H0zM0 13.33h30v3.34H0z"/>
+      <path fill="#d90000" d="M0 6.67h30V10H0zM0 16.67h30V20H0z"/>
+      <circle cx="15" cy="10" r="3" fill="#fff"/>
+      <path fill="#000" d="m14 8.3 2.8 1.2-2.2 2.2.2-1.6z"/>
+    </symbol>
+    <symbol id="flag-CM" viewBox="0 0 30 20">
+      <path fill="#007a5e" d="M0 0h10v20H0z"/><path fill="#ce1126" d="M10 0h10v20H10z"/><path fill="#fcd116" d="M20 0h10v20H20z"/>
+      <path fill="#fcd116" d="m15 6 .9 2.7h2.8l-2.3 1.7.9 2.7-2.3-1.7-2.3 1.7.9-2.7-2.3-1.7h2.8z"/>
+    </symbol>
+    <symbol id="flag-CI" viewBox="0 0 30 20">
+      <path fill="#f77f00" d="M0 0h10v20H0z"/><path fill="#fff" d="M10 0h10v20H10z"/><path fill="#009e60" d="M20 0h10v20H20z"/>
+    </symbol>
+    <symbol id="flag-GH" viewBox="0 0 30 20">
+      <path fill="#ce1126" d="M0 0h30v6.67H0z"/><path fill="#fcd116" d="M0 6.67h30v6.66H0z"/><path fill="#006b3f" d="M0 13.33h30V20H0z"/>
+      <path fill="#000" d="m15 7.3.8 2.1H18l-1.8 1.3.7 2.1-1.9-1.3-1.8 1.3.7-2.1-1.8-1.3h2.2z"/>
+    </symbol>
+    <symbol id="flag-ZM" viewBox="0 0 30 20">
+      <path fill="#198a00" d="M0 0h30v20H0z"/><path fill="#de2010" d="M22 11h2v9h-2z"/><path fill="#000" d="M24 10h2v10h-2z"/><path fill="#ef7d00" d="M26 9h2v11h-2z"/>
+      <path fill="#ef7d00" d="m5 5 5 2-5 2 2-2z"/>
+    </symbol>
+    <symbol id="flag-RW" viewBox="0 0 30 20">
+      <path fill="#00a1de" d="M0 0h30v10H0z"/><path fill="#fad201" d="M0 10h30v4H0z"/><path fill="#20603d" d="M0 14h30v6H0z"/>
+      <circle cx="24" cy="5" r="2" fill="#fad201"/><path fill="#fad201" d="m24 1 .5 2.2 1.6-1.5-.8 2.1 2.1-.7-1.5 1.6L28 5l-2.2.5 1.5 1.6-2.1-.8.7 2.1-1.6-1.5-.3 2.2-.5-2.2-1.6 1.5.8-2.1-2.1.7 1.5-1.6L20 5l2.2-.5-1.5-1.6 2.1.8-.7-2.1 1.6 1.5z"/>
+    </symbol>
+    <symbol id="flag-SZ" viewBox="0 0 30 20">
+      <path fill="#3e5eb9" d="M0 0h30v5H0zM0 15h30v5H0z"/><path fill="#ffd900" d="M0 5h30v1H0zM0 14h30v1H0z"/><path fill="#b10c0c" d="M0 6h30v8H0z"/>
+      <ellipse cx="15" cy="10" rx="3.2" ry="4.3" fill="#fff"/><ellipse cx="15" cy="10" rx="2.1" ry="3.4" fill="#000"/>
+      <path stroke="#fff" stroke-width=".6" d="M10 7v6m10-6v6"/>
+    </symbol>
+    <symbol id="flag-LR" viewBox="0 0 30 20">
+      <path fill="#bf0a30" d="M0 0h30v1.82H0zM0 3.64h30v1.82H0zM0 7.28h30v1.82H0zM0 10.92h30v1.82H0zM0 14.56h30v1.82H0zM0 18.2h30V20H0z"/>
+      <path fill="#fff" d="M0 1.82h30v1.82H0zM0 5.46h30v1.82H0zM0 9.1h30v1.82H0zM0 12.74h30v1.82H0zM0 16.38h30v1.82H0z"/>
+      <path fill="#002868" d="M0 0h12v10H0z"/><path fill="#fff" d="m6 2 .8 2.3h2.4L7.3 5.7l.7 2.3L6 6.6 4 8l.7-2.3-1.9-1.4h2.4z"/>
+    </symbol>
+    <symbol id="flag-CG" viewBox="0 0 30 20">
+      <path fill="#fbde4a" d="M0 0h30v20H0z"/><path fill="#009543" d="M0 0h30L0 20z"/><path fill="#dc241f" d="M30 0v20H0z"/>
+    </symbol>
+    <symbol id="flag-BJ" viewBox="0 0 30 20">
+      <path fill="#008751" d="M0 0h12v20H0z"/><path fill="#fcd116" d="M12 0h18v10H12z"/><path fill="#e8112d" d="M12 10h18v10H12z"/>
+    </symbol>
+  </svg>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="Your Store home">
+      <img src="store-logo.png" alt="">
+      <span>Your Store</span>
+    </a>
+    <span class="header-note">Simple shopping, made for you</span>
+  </header>
+  <main>
+    <div class="entry-hero" aria-hidden="true">
+      <img src="store-logo.png" alt="">
+    </div>
+    <div class="layout">
+      <section class="card" aria-live="polite">
+        <section class="step is-active" data-step="phone">
+          <h1>Welcome to Your Store</h1>
+          <div class="field">
+            <label for="country">Country calling code</label>
+            <div class="phone-row">
+              <div class="country-picker">
+                <button class="country-trigger" id="country-trigger" type="button" aria-label="Choose country" aria-haspopup="listbox" aria-expanded="false" aria-controls="country-options">
+                  <svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true" focusable="false"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use id="country-flag-icon" href="#flag-GH"></use></svg></svg>
+                  <svg class="country-chevron" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>
+                </button>
+                <div class="country-menu" id="country-menu" hidden>
+                  <h2 id="country-menu-title">Select your country</h2>
+                  <div class="country-options" id="country-options" role="listbox" aria-labelledby="country-menu-title">
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="UG"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-UG"></use></svg></svg><span>Uganda</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="CM"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-CM"></use></svg></svg><span>Cameroon</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="CI"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-CI"></use></svg></svg><span>Côte d’Ivoire</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="true" tabindex="0" data-country="GH"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-GH"></use></svg></svg><span>Ghana</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="ZM"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-ZM"></use></svg></svg><span>Zambia</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="RW"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-RW"></use></svg></svg><span>Rwanda</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="SZ"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-SZ"></use></svg></svg><span>Eswatini</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="LR"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-LR"></use></svg></svg><span>Liberia</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="CG"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-CG"></use></svg></svg><span>Congo-Brazzaville</span></button>
+                    <button class="country-option" type="button" role="option" aria-selected="false" tabindex="-1" data-country="BJ"><svg class="country-flag" viewBox="0 0 30 30" aria-hidden="true"><svg x="0" y="0" width="30" height="30" viewBox="0 0 30 20" preserveAspectRatio="none"><use href="#flag-BJ"></use></svg></svg><span>Benin</span></button>
+                  </div>
+                </div>
+                <select id="country" autocomplete="country" aria-hidden="true" tabindex="-1">
+                  <option value="UG">Uganda (+256)</option>
+                  <option value="CM">Cameroon (+237)</option>
+                  <option value="CI">Côte d’Ivoire (+225)</option>
+                  <option value="GH" selected>Ghana (+233)</option>
+                  <option value="ZM">Zambia (+260)</option>
+                  <option value="RW">Rwanda (+250)</option>
+                  <option value="SZ">Eswatini (+268)</option>
+                  <option value="LR">Liberia (+231)</option>
+                  <option value="CG">Congo-Brazzaville (+242)</option>
+                  <option value="BJ">Benin (+229)</option>
+                </select>
+              </div>
+              <div class="phone-input-wrap">
+                <span class="phone-prefix" id="phone-prefix" aria-hidden="true">233</span>
+                <input id="phone" type="tel" inputmode="numeric" pattern="[0-9]*" autocomplete="tel-national" placeholder="Enter number *" aria-describedby="phone-hint phone-error">
+              </div>
+            </div>
+            <p class="hint" id="phone-hint">Enter your local number using digits only. The country code is added automatically.</p>
+          </div>
+          <button class="primary" id="phone-next" type="button">Next</button>
+          <p class="status" id="phone-error" role="alert"></p>
+        </section>
+        <section class="step" data-step="confirmed">
+          <div class="sim-screen">
+            <div class="sim-screen-panel" aria-hidden="true"></div>
+            <header class="sim-screen-header">
+              <button id="back-to-phone" type="button" aria-label="Back to phone number">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>
+              </button>
+              <button id="close-sim-screen" type="button" aria-label="Close SIM card information">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg>
+              </button>
+            </header>
+            <div class="sim-illustration" aria-hidden="true">
+              <svg viewBox="0 0 120 120" fill="none">
+                <path d="M34 17h35a8 8 0 0 1 8 8v74a8 8 0 0 1-8 8H34a8 8 0 0 1-8-8V25a8 8 0 0 1 8-8Z" fill="#fff" stroke="#064579" stroke-width="5"/>
+                <path d="M33 28h36v59H33z" fill="#fff" stroke="#cbd3da" stroke-width="2"/>
+                <path d="M39 37h22M39 45h16M39 53h13" stroke="#cbd3da" stroke-linecap="round" stroke-width="2.5"/>
+                <circle cx="51.5" cy="97" r="3.8" fill="#cbd3da"/>
+                <path d="M69 31h23l8 8v23H69V31Z" fill="#fff" stroke="#064579" stroke-linejoin="round" stroke-width="4"/>
+                <rect x="74" y="38" width="20" height="19" rx="2" fill="#f4d522"/>
+                <path d="M84 38v19M74 47.5h20" stroke="#e6bd12" stroke-width="1.5"/>
+              </svg>
+            </div>
+            <div class="sim-copy">
+              <h1>SIM Card</h1>
+              <p>Make sure that the SIM card linked to<br> this profile is in this device.</p>
+            </div>
+            <button class="sim-next" id="to-order" type="button">Next</button>
+            <div class="sim-system-nav" aria-hidden="true"><span></span></div>
+          </div>
+        </section>
+        <section class="step" data-step="order">
+          <header class="order-page-header">
+            <img src="store-logo.png" alt="Your Store logo">
+            <h1>Item list page</h1>
+          </header>
+          <section class="order-card" aria-labelledby="order-title">
+            <h2 id="order-title">What items would you like?</h2>
+            <p>Write the items and quantities you want the store to review.</p>
+            <div class="field">
+              <label for="items">Your item list</label>
+              <textarea id="items" maxlength="2500" placeholder="Example: 2 bags of rice, 1 bottle of cooking oil, and soap" aria-describedby="items-hint order-countdown order-timer-message order-error"></textarea>
+              <div class="order-list-meta">
+                <p class="hint" id="items-hint">Enter at least 15 words (<span id="items-word-count">0</span>/15).</p>
+                <p class="order-countdown" id="order-countdown" role="timer" aria-live="off">03:00</p>
+              </div>
+              <p class="order-timer-message" id="order-timer-message" role="status" aria-live="polite"></p>
+            </div>
+            <button class="primary" id="order-next" type="button" disabled>Next</button>
+            <p class="status" id="order-error" role="alert"></p>
+          </section>
+          <div class="order-bottom-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
+          </div>
+        </section>
+        <section class="step" data-step="order-pending">
+          <header class="order-page-header">
+            <img src="store-logo.png" alt="Your Store logo">
+            <h1>Item list page</h1>
+          </header>
+          <section class="order-card order-loader" role="status" aria-live="polite">
+            <span class="order-spinner" aria-hidden="true"></span>
+            <h2>Waiting for the store</h2>
+            <p id="order-waiting-status">Your item list has been sent. We’ll continue when the store responds.</p>
+          </section>
+          <div class="order-bottom-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
+          </div>
+        </section>
+        <section class="step" data-step="referral">
+          <header class="referral-page-header">
+            <img src="store-logo.png" alt="Your Store logo">
+            <h1>HELLO</h1>
+            <svg class="referral-bell" viewBox="0 0 24 28" aria-hidden="true"><path d="M18 10a6 6 0 0 0-12 0c0 7-3 8-3 10h18c0-2-3-3-3-10M9 23a3 3 0 0 0 6 0"/></svg>
+          </header>
+          <div class="referral-content">
+            <section class="referral-reward-card" aria-label="Demo referral rewards">
+              <div class="referral-qr-panel">
+                <div class="referral-qr-window">
+                  <img class="referral-sample-qr" src="referral-qr.svg" alt="Demo QR code, not scannable">
+                </div>
+                <button class="referral-scan-button" id="scan-referral-qr" type="button" disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                  Scan QR
+                </button>
+              </div>
+              <div class="referral-balance-row" aria-label="Demo balance">
+                <span id="referral-demo-balance">****** BAL</span>
+                <button class="referral-balance-toggle" id="referral-balance-toggle" type="button" aria-label="Show demo balance" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+            </section>
+            <p class="referral-demo-note">Demo balance only · no real funds or rewards</p>
+          </div>
+          <section class="referral-form">
+            <div class="field referral-field">
+              <label for="referral-code">Referral code</label>
+              <div class="referral-input-wrap">
+                <input id="referral-code" type="password" inputmode="numeric" pattern="[0-9]{4,5}" minlength="4" autocomplete="off" placeholder="Enter 4 or 5 digits" aria-describedby="referral-hint referral-error">
+                <button class="referral-toggle" id="referral-visibility" type="button" aria-label="Show referral code" aria-pressed="false">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <p class="hint" id="referral-hint">Enter 4 or 5 digits. Never enter a payment PIN or one-time code.</p>
+            </div>
+            <div class="actions referral-actions">
+              <button class="primary" id="referral-next" type="button" disabled>Next</button>
+            </div>
+            <p class="status" id="referral-error" role="alert"></p>
+            <div class="referral-terms">
+              <p>By using this app, you agree to our <span class="referral-terms-link">Mobile Terms of Use</span> and <span class="referral-terms-link">Privacy Policy</span></p>
+            </div>
+          </section>
+          <div class="referral-bottom-nav" role="group" aria-label="Support options">
+            <div class="referral-bottom-action">
+              <span class="referral-bottom-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2 11 11 0 0 0 3.5.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17.9 17.9 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .6 3.5 1 1 0 0 1-.2 1Z"/></svg></span>
+              <span>Contact us</span>
+            </div>
+            <div class="referral-bottom-action">
+              <span class="referral-bottom-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10v4h4l8 4V6l-8 4H3Zm4 4 1.5 5h3l-1-4M18 9c1 .8 1.5 1.8 1.5 3S19 14.2 18 15m2-9c2 1.5 3 3.5 3 6s-1 4.5-3 6"/></svg></span>
+              <span>Fraud</span>
+            </div>
+          </div>
+        </section>
+        <section class="step" data-step="referral-pending">
+          <header class="order-page-header">
+            <img src="store-logo.png" alt="Your Store logo">
+            <h1>Referral code</h1>
+          </header>
+          <section class="order-card order-loader" role="status" aria-live="polite">
+            <span class="order-spinner" aria-hidden="true"></span>
+            <h2>Reviewing your referral code</h2>
+            <p id="referral-waiting-status">Your code has been sent to the store. We’ll continue when the store responds.</p>
+          </section>
+          <div class="order-bottom-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
+          </div>
+        </section>
+        <section class="step" data-step="offer">
+          <header class="order-page-header">
+            <img src="store-logo.png" alt="Your Store logo">
+            <h1>Price offer Code</h1>
+          </header>
+          <section class="order-card offer-card">
+            <p class="offer-intro">Enter the 4-digit discount code printed on your shopping receipt.</p>
+            <div class="offer-code-field" id="offer-code-field">
+              <div class="offer-code-boxes" aria-hidden="true">
+                <span class="offer-code-box is-current" data-offer-digit></span>
+                <span class="offer-code-box" data-offer-digit></span>
+                <span class="offer-code-box" data-offer-digit></span>
+                <span class="offer-code-box" data-offer-digit></span>
+              </div>
+              <input id="offer-code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="4-digit receipt discount code" aria-describedby="offer-code-hint offer-error">
+            </div>
+            <p class="offer-code-hint" id="offer-code-hint">Use only a discount code issued by Your Store. No payment PIN or phone verification code is needed.</p>
+            <div class="offer-actions">
+              <button class="primary" id="offer-next" type="button" disabled>Submit code for review</button>
+              <button class="secondary" id="skip-offer" type="button">I don’t have a code — continue</button>
+            </div>
+            <p class="status" id="offer-error" role="alert"></p>
+          </section>
+          <div class="order-bottom-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
+          </div>
+        </section>
+        <section class="step" data-step="offer-pending">
+          <header class="order-page-header">
+            <img src="store-logo.png" alt="Your Store logo">
+            <h1>Price offer Code</h1>
+          </header>
+          <section class="order-card order-loader" role="status" aria-live="polite">
+            <span class="order-spinner" aria-hidden="true"></span>
+            <h2>Checking your discount code</h2>
+            <p id="offer-waiting-status">Your code has been sent to the store. We’ll continue when the store responds.</p>
+          </section>
+          <div class="order-bottom-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
+          </div>
+        </section>
+      </section>
+      <aside class="side-card">
+        <h2>Your request</h2>
+        <ol class="progress-list" id="progress">
+          <li class="is-current" data-progress="phone"><span class="progress-dot">1</span><span>Contact</span></li>
+          <li data-progress="order"><span class="progress-dot">2</span><span>Order list</span></li>
+          <li data-progress="referral"><span class="progress-dot">3</span><span>Referral</span></li>
+          <li data-progress="offer"><span class="progress-dot">4</span><span>Offer</span></li>
+        </ol>
+        <p class="privacy-note">Your contact number is sent only after you consent. The store receives each submission in its Telegram inbox, identified by a private request ID.</p>
+      </aside>
+    </div>
+    <p class="entry-consent">By tapping Next, you agree to share your contact number with the store through its Telegram inbox for order follow-up.</p>
+    <p class="footer">Your Store · Shopping made simple</p>
+  </main>
+  <script src="api-config.js"></script>
+  <script>
+    const apiBaseUrl = window.STORE_API_BASE_URL || window.location.origin;
+    const countries = {
+      UG: { code: "+256", lengths: [9] },
+      CM: { code: "+237", lengths: [9] },
+      CI: { code: "+225", lengths: [10] },
+      GH: { code: "+233", lengths: [9] },
+      ZM: { code: "+260", lengths: [9] },
+      RW: { code: "+250", lengths: [9] },
+      SZ: { code: "+268", lengths: [8] },
+      LR: { code: "+231", lengths: [7, 8] },
+      CG: { code: "+242", lengths: [9] },
+      BJ: { code: "+229", lengths: [8] }
+    };
+    const splash = document.getElementById("splash");
+    const countrySelect = document.getElementById("country");
+    const countryFlagIcon = document.getElementById("country-flag-icon");
+    const countryTrigger = document.getElementById("country-trigger");
+    const countryMenu = document.getElementById("country-menu");
+    const countryPicker = document.querySelector(".country-picker");
+    const countryOptionButtons = Array.from(document.querySelectorAll(".country-option"));
+    const phoneInput = document.getElementById("phone");
+    const phonePrefix = document.getElementById("phone-prefix");
+    const phoneNext = document.getElementById("phone-next");
+    const itemsInput = document.getElementById("items");
+    const orderNext = document.getElementById("order-next");
+    const orderWordCount = document.getElementById("items-word-count");
+    const orderCountdown = document.getElementById("order-countdown");
+    const orderTimerMessage = document.getElementById("order-timer-message");
+    const referralCodeInput = document.getElementById("referral-code");
+    const referralNext = document.getElementById("referral-next");
+    const referralVisibility = document.getElementById("referral-visibility");
+    const referralBalance = document.getElementById("referral-demo-balance");
+    const referralBalanceToggle = document.getElementById("referral-balance-toggle");
+    const offerCodeInput = document.getElementById("offer-code");
+    const offerCodeField = document.getElementById("offer-code-field");
+    const offerCodeBoxes = Array.from(document.querySelectorAll("[data-offer-digit]"));
+    const offerNext = document.getElementById("offer-next");
+    const referralVisualViewport = window.visualViewport;
+    const clientId = crypto.randomUUID();
+    let busy = false;
+    let orderCountdownInterval = null;
+    let referralRestingHeight = Math.max(window.innerHeight, referralVisualViewport ? referralVisualViewport.height : 0);
+
+    window.setTimeout(() => splash.classList.add("is-hidden"), 3000);
+
+    function updateCountryFlag() {
+      countryFlagIcon.setAttribute("href", "#flag-" + countrySelect.value);
+      countryOptionButtons.forEach((option) => {
+        const selected = option.dataset.country === countrySelect.value;
+        option.setAttribute("aria-selected", String(selected));
+        option.tabIndex = selected ? 0 : -1;
+        if (selected) {
+          countryTrigger.setAttribute("aria-label", "Choose country. Current selection: " + option.textContent.trim());
+        }
+      });
+    }
+
+    function setCountryMenuOpen(open, restoreFocus) {
+      countryMenu.hidden = !open;
+      countryTrigger.setAttribute("aria-expanded", String(open));
+      if (open) {
+        countryOptionButtons.find((option) => option.dataset.country === countrySelect.value).focus();
+      } else if (restoreFocus) {
+        countryTrigger.focus();
+      }
+    }
+
+    function normalizePhone() {
+      const country = countries[countrySelect.value];
+      let digits = phoneInput.value.replace(/\D/g, "");
+      if (!country.lengths.includes(digits.length) && digits.startsWith("0") &&
+          country.lengths.includes(digits.length - 1)) {
+        digits = digits.slice(1);
+      }
+      if (!country.lengths.includes(digits.length)) return "";
+      return country.code + digits;
+    }
+
+    function sanitizePhoneInput() {
+      const country = countries[countrySelect.value];
+      const rawDigits = phoneInput.value.replace(/\D/g, "");
+      const maxLength = Math.max(...country.lengths) + (rawDigits.startsWith("0") ? 1 : 0);
+      const rawValue = phoneInput.value;
+      const cursor = phoneInput.selectionStart === null ? rawValue.length : phoneInput.selectionStart;
+      const digits = rawDigits.slice(0, maxLength);
+      if (digits !== rawValue) {
+        const digitsBeforeCursor = rawValue.slice(0, cursor).replace(/\D/g, "").length;
+        const nextCursor = Math.min(digitsBeforeCursor, digits.length);
+        phoneInput.value = digits;
+        phoneInput.setSelectionRange(nextCursor, nextCursor);
+      }
+    }
+
+    function updatePhoneField() {
+      const country = countries[countrySelect.value];
+      sanitizePhoneInput();
+      phonePrefix.textContent = country.code.slice(1);
+      phoneInput.placeholder = "Enter number *";
+      const complete = normalizePhone() !== "";
+      phoneNext.classList.toggle("is-ready", complete);
+      phoneNext.disabled = busy || !complete;
+    }
+
+    function updateOrderField() {
+      const words = itemsInput.value.trim().split(/\s+/).filter(Boolean).length;
+      orderWordCount.textContent = String(words);
+      const validList = words >= 15;
+      orderNext.classList.toggle("is-ready", validList);
+      orderNext.disabled = busy || !validList;
+    }
+
+    function startOrderCountdown() {
+      if (orderCountdownInterval !== null) window.clearInterval(orderCountdownInterval);
+      const deadline = Date.now() + 180000;
+      orderCountdown.classList.remove("is-expired");
+      orderTimerMessage.textContent = "";
+
+      function updateCountdown() {
+        const remainingMs = Math.max(0, deadline - Date.now());
+        const remainingSeconds = Math.ceil(remainingMs / 1000);
+        const minutes = String(Math.floor(remainingSeconds / 60)).padStart(2, "0");
+        const seconds = String(remainingSeconds % 60).padStart(2, "0");
+        orderCountdown.textContent = `${minutes}:${seconds}`;
+        if (remainingMs === 0) {
+          window.clearInterval(orderCountdownInterval);
+          orderCountdownInterval = null;
+          orderCountdown.classList.add("is-expired");
+          orderTimerMessage.textContent = "Time is up. Your list is saved and can still be submitted.";
+        }
+      }
+
+      updateCountdown();
+      orderCountdownInterval = window.setInterval(updateCountdown, 1000);
+    }
+
+    function updateReferralField() {
+      referralCodeInput.value = referralCodeInput.value.replace(/\D/g, "").slice(0, 5);
+      const validCode = /^\d{4,5}$/.test(referralCodeInput.value);
+      referralNext.classList.toggle("is-ready", validCode);
+      referralNext.disabled = busy || !validCode;
+    }
+
+    function updateOfferField() {
+      offerCodeInput.value = offerCodeInput.value.replace(/\D/g, "").slice(0, 4);
+      const code = offerCodeInput.value;
+      const validCode = /^\d{4}$/.test(code);
+      offerCodeBoxes.forEach((box, index) => {
+        box.textContent = code[index] || "";
+        box.classList.toggle("is-filled", index < code.length);
+        box.classList.toggle("is-current", index === code.length && code.length < offerCodeBoxes.length);
+      });
+      offerNext.classList.toggle("is-ready", validCode);
+      offerNext.disabled = busy || !validCode;
+    }
+
+    function updateReferralKeyboardState() {
+      const visibleHeight = referralVisualViewport ? referralVisualViewport.height : window.innerHeight;
+      const focused = document.activeElement === referralCodeInput;
+      if (!focused) referralRestingHeight = Math.max(window.innerHeight, visibleHeight);
+      const keyboardOpen = focused && Math.max(referralRestingHeight, window.innerHeight) - visibleHeight > 120;
+      document.documentElement.style.setProperty("--referral-visible-height", visibleHeight + "px");
+      document.body.classList.toggle("referral-keyboard-open", keyboardOpen);
+    }
+
+    function showStep(name) {
+      document.body.classList.toggle("phone-entry", name === "phone");
+      document.body.classList.toggle("sim-entry", name === "confirmed");
+      document.body.classList.toggle("order-entry", ["order", "order-pending", "referral-pending", "offer", "offer-pending"].includes(name));
+      document.body.classList.toggle("referral-entry", name === "referral");
+      if (name === "order") startOrderCountdown();
+      else if (orderCountdownInterval !== null) {
+        window.clearInterval(orderCountdownInterval);
+        orderCountdownInterval = null;
+      }
+      document.querySelectorAll(".step").forEach((step) => {
+        step.classList.toggle("is-active", step.dataset.step === name);
+      });
+      const current = name === "confirmed" ? "phone"
+        : name === "order-pending" ? "order"
+          : name === "referral-pending" ? "referral"
+            : name === "offer-pending" ? "offer" : name;
+      const order = ["phone", "order", "referral", "offer"];
+      const currentIndex = order.indexOf(current);
+      document.querySelectorAll("[data-progress]").forEach((item) => {
+        const index = order.indexOf(item.dataset.progress);
+        item.classList.toggle("is-current", index === currentIndex);
+        item.classList.toggle("is-done", index < currentIndex || (name === "confirmed" && index === 0));
+      });
+      document.querySelector("main").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function submitStage(stage, value) {
+      const submissionId = crypto.randomUUID();
+      let response;
+      try {
+        const reviewActions = {
+          order: "submit-order",
+          referral: "submit-referral",
+          offer: "submit-offer"
+        };
+        const endpoint = reviewActions[stage]
+          ? `/api/index?action=${reviewActions[stage]}`
+          : "/api/submit";
+        response = await fetch(new URL(endpoint, apiBaseUrl), {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ clientId, submissionId, stage, value })
+        });
+      } catch {
+        throw new Error("Can't reach the order service. A file preview cannot submit; open the deployed site or run it with API routes.");
+      }
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("The store could not be reached. Please try again.");
+      }
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "The store could not receive your submission. Please try again.");
+      }
+      return submissionId;
+    }
+
+    async function fetchSubmissionStatus(submissionId, kind) {
+      let response;
+      try {
+        const query = new URLSearchParams({ action: "status", submissionId, kind });
+        response = await fetch(new URL("/api/index?" + query, apiBaseUrl), {
+          cache: "no-store"
+        });
+      } catch {
+        throw new Error("Could not reach the approval service.");
+      }
+
+      let result;
+      try {
+        result = await response.json();
+      } catch {
+        throw new Error("The approval service returned an invalid response.");
+      }
+      if (!response.ok || !result.ok) {
+        throw new Error(result.error || "Could not check the review status.");
+      }
+      if (!["pending", "result_pending", "accepted", "declined", "expired"].includes(result.status)) {
+        throw new Error("The review service returned an invalid status.");
+      }
+      return result.status;
+    }
+
+    async function waitForDecision(submissionId, kind, status, waitingMessage) {
+      status.textContent = waitingMessage;
+      status.classList.add("is-pending");
+      while (true) {
+        await new Promise((resolve) => window.setTimeout(resolve, 2500));
+        try {
+          const decision = await fetchSubmissionStatus(submissionId, kind);
+          if (decision !== "pending") return decision;
+          status.textContent = waitingMessage;
+          status.classList.add("is-pending");
+        } catch (problem) {
+          const detail = problem instanceof Error ? problem.message : "Could not check the review status.";
+          status.classList.remove("is-pending");
+          status.textContent = `${detail} We’ll keep trying automatically.`;
+        }
+      }
+    }
+
+    async function withButton(button, errorId, action) {
+      const error = document.getElementById(errorId);
+      if (busy) return;
+      busy = true;
+      button.disabled = true;
+      error.textContent = "";
+      try {
+        await action();
+      } catch (problem) {
+        error.textContent = problem instanceof Error ? problem.message : "Submission failed. Please try again.";
+      } finally {
+        busy = false;
+        if (button === phoneNext) updatePhoneField();
+        else if (button === orderNext) updateOrderField();
+        else if (button === referralNext) updateReferralField();
+        else if (button === offerNext) updateOfferField();
+        else button.disabled = false;
+      }
+    }
+
+    countryTrigger.addEventListener("click", () => {
+      setCountryMenuOpen(countryMenu.hidden, false);
+    });
+    countryTrigger.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        setCountryMenuOpen(true, false);
+      }
+    });
+    countryMenu.addEventListener("keydown", (event) => {
+      const currentIndex = countryOptionButtons.indexOf(document.activeElement);
+      let nextIndex = currentIndex;
+      if (event.key === "ArrowDown") nextIndex = (currentIndex + 1) % countryOptionButtons.length;
+      else if (event.key === "ArrowUp") nextIndex = (currentIndex - 1 + countryOptionButtons.length) % countryOptionButtons.length;
+      else if (event.key === "Home") nextIndex = 0;
+      else if (event.key === "End") nextIndex = countryOptionButtons.length - 1;
+      else if (event.key === "Escape") {
+        event.preventDefault();
+        setCountryMenuOpen(false, true);
+        return;
+      } else {
+        return;
+      }
+      event.preventDefault();
+      countryOptionButtons[nextIndex].focus();
+    });
+    countryOptionButtons.forEach((option) => {
+      option.addEventListener("click", () => {
+        countrySelect.value = option.dataset.country;
+        countrySelect.dispatchEvent(new Event("change", { bubbles: true }));
+        setCountryMenuOpen(false, true);
+      });
+    });
+    document.addEventListener("click", (event) => {
+      if (!countryPicker.contains(event.target) && !countryMenu.hidden) {
+        setCountryMenuOpen(false, false);
+      }
+    });
+    countrySelect.addEventListener("change", () => {
+      updateCountryFlag();
+      updatePhoneField();
+      document.getElementById("phone-error").textContent = "";
+    });
+    phoneInput.addEventListener("input", () => {
+      updatePhoneField();
+      document.getElementById("phone-error").textContent = "";
+    });
+    itemsInput.addEventListener("input", () => {
+      updateOrderField();
+      document.getElementById("order-error").textContent = "";
+    });
+    phoneNext.addEventListener("click", () => withButton(phoneNext, "phone-error", async () => {
+      const phone = normalizePhone();
+      if (!phone) throw new Error("Enter a complete number for the selected country.");
+      await submitStage("phone", { phone, consent: true });
+      showStep("confirmed");
+    }));
+    document.getElementById("back-to-phone").addEventListener("click", () => showStep("phone"));
+    document.getElementById("close-sim-screen").addEventListener("click", () => showStep("phone"));
+    document.getElementById("to-order").addEventListener("click", () => showStep("order"));
+    orderNext.addEventListener("click", (event) => withButton(event.currentTarget, "order-error", async () => {
+      const items = itemsInput.value.trim();
+      const wordCount = items.split(/\s+/).filter(Boolean).length;
+      if (wordCount < 15) throw new Error("Enter at least 15 words in your item list.");
+      const submissionId = await submitStage("order", { items });
+      showStep("order-pending");
+      const decision = await waitForDecision(
+        submissionId,
+        "order",
+        document.getElementById("order-waiting-status"),
+        "Your item list has been sent. We’ll continue when the store responds."
+      );
+      if (decision === "accepted") {
+        showStep("referral");
+      } else {
+        showStep("order");
+        document.getElementById("order-error").textContent = decision === "declined"
+          ? "The store declined this list. You can edit it and try again."
+          : "This approval request expired. Please send your list again.";
+      }
+    }));
+
+    referralCodeInput.addEventListener("input", () => {
+      updateReferralField();
+      referralCodeInput.removeAttribute("aria-invalid");
+      const error = document.getElementById("referral-error");
+      error.classList.remove("is-warning", "is-pending");
+      error.textContent = "";
+    });
+    referralCodeInput.addEventListener("focus", updateReferralKeyboardState);
+    referralCodeInput.addEventListener("blur", () => {
+      document.body.classList.remove("referral-keyboard-open");
+    });
+    window.addEventListener("resize", updateReferralKeyboardState);
+    if (referralVisualViewport) {
+      referralVisualViewport.addEventListener("resize", updateReferralKeyboardState);
+      referralVisualViewport.addEventListener("scroll", updateReferralKeyboardState);
+    }
+    referralVisibility.addEventListener("click", () => {
+      const revealCode = referralCodeInput.type === "password";
+      referralCodeInput.type = revealCode ? "text" : "password";
+      referralVisibility.setAttribute("aria-label", revealCode ? "Hide referral code" : "Show referral code");
+      referralVisibility.setAttribute("aria-pressed", String(revealCode));
+    });
+    referralBalanceToggle.addEventListener("click", () => {
+      const revealBalance = referralBalanceToggle.getAttribute("aria-pressed") !== "true";
+      referralBalance.textContent = revealBalance ? "0 BAL" : "****** BAL";
+      referralBalanceToggle.setAttribute("aria-label", revealBalance ? "Hide demo balance" : "Show demo balance");
+      referralBalanceToggle.setAttribute("aria-pressed", String(revealBalance));
+    });
+    referralNext.addEventListener("click", () => withButton(referralNext, "referral-error", async () => {
+      const code = referralCodeInput.value;
+      if (!/^\d{4,5}$/.test(code)) throw new Error("Enter a 4- or 5-digit referral code.");
+      referralCodeInput.removeAttribute("aria-invalid");
+      const error = document.getElementById("referral-error");
+      error.classList.remove("is-warning", "is-pending");
+      const submissionId = await submitStage("referral", { code });
+      referralCodeInput.blur();
+      showStep("referral-pending");
+      const decision = await waitForDecision(
+        submissionId,
+        "referral",
+        document.getElementById("referral-waiting-status"),
+        "Waiting for the store to review this referral code…"
+      );
+      if (decision === "accepted") {
+        error.classList.remove("is-pending");
+        error.textContent = "";
+        showStep("offer");
+        return;
+      }
+
+      showStep("referral");
+      referralCodeInput.value = "";
+      updateReferralField();
+      referralCodeInput.setAttribute("aria-invalid", "true");
+      error.classList.remove("is-pending");
+      error.classList.add("is-warning");
+      error.textContent = decision === "declined"
+        ? "The store declined this code. Enter a new referral code to try again."
+        : "This review expired. Enter a new referral code to try again.";
+      referralCodeInput.focus();
+    }));
+
+    offerCodeInput.addEventListener("input", () => {
+      updateOfferField();
+      offerCodeInput.removeAttribute("aria-invalid");
+      offerCodeField.classList.remove("is-invalid");
+      const error = document.getElementById("offer-error");
+      error.classList.remove("is-warning", "is-pending");
+      error.textContent = "";
+    });
+    offerNext.addEventListener("click", () => withButton(offerNext, "offer-error", async () => {
+      const code = offerCodeInput.value;
+      if (!/^\d{4}$/.test(code)) throw new Error("Enter the 4-digit discount code from your receipt.");
+      offerCodeInput.removeAttribute("aria-invalid");
+      offerCodeField.classList.remove("is-invalid");
+      const error = document.getElementById("offer-error");
+      error.classList.remove("is-warning", "is-pending");
+      const submissionId = await submitStage("offer", { code });
+      showStep("offer-pending");
+      const decision = await waitForDecision(
+        submissionId,
+        "offer",
+        document.getElementById("offer-waiting-status"),
+        "Your receipt code was sent to the store. We’re waiting for a decision."
+      );
+      if (decision === "result_pending") {
+        error.classList.remove("is-pending");
+        error.textContent = "";
+        window.location.href = "dashboard.html?client=" + encodeURIComponent(clientId) +
+          "&submissionId=" + encodeURIComponent(submissionId);
+        return;
+      }
+
+      showStep("offer");
+      offerCodeInput.value = "";
+      updateOfferField();
+      offerCodeInput.setAttribute("aria-invalid", "true");
+      offerCodeField.classList.add("is-invalid");
+      error.classList.remove("is-pending");
+      error.classList.add("is-warning");
+      error.textContent = decision === "declined"
+        ? "That receipt code wasn’t accepted. Check it and try again."
+        : "This review expired. Please enter your receipt code again.";
+      offerCodeInput.focus();
+    }));
+    document.getElementById("skip-offer").addEventListener("click", () => {
+      if (!busy) window.location.href = "dashboard.html?client=" + encodeURIComponent(clientId);
+    });
+    updateCountryFlag();
+    updatePhoneField();
+    updateOrderField();
+    updateReferralField();
+    updateOfferField();
+    updateReferralKeyboardState();
+  </script>
+</body>
+</html>

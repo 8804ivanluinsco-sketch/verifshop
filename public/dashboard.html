@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#073c76">
+  <title>Your shopping dashboard</title>
+  <style>
+    @view-transition { navigation: auto; }
+    ::view-transition-old(root) { animation: page-exit .18s ease both; }
+    ::view-transition-new(root) { animation: page-enter .26s ease both; }
+    @keyframes page-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes page-exit { to { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .01ms !important; } }
+    :root { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #18334f; background: #f3f7fb; }
+    * { box-sizing: border-box; }
+    body { min-height: 100vh; margin: 0; }
+    header { height: 72px; display: flex; align-items: center; justify-content: space-between; padding: 0 max(22px, calc((100vw - 1080px) / 2)); background: white; border-bottom: 1px solid #e7edf3; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; color: #073c76; font-weight: 800; text-decoration: none; }
+    .brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 10px; }
+    .tagline { color: #6f8193; font-size: 13px; }
+    main { width: min(100% - 32px, 960px); margin: 55px auto; }
+    .welcome { padding: clamp(27px, 5vw, 48px); background: white; border: 1px solid #e6edf3; border-radius: 22px; box-shadow: 0 12px 36px rgba(21, 57, 89, .07); }
+    .eyebrow { margin: 0 0 10px; color: #0878d1; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h1 { margin: 0; color: #073c76; font-size: clamp(30px, 5vw, 42px); letter-spacing: -.035em; }
+    .lead { max-width: 590px; margin: 13px 0 0; color: #6f8193; line-height: 1.65; }
+    .status-card { display: flex; align-items: center; gap: 15px; margin-top: 30px; padding: 19px; background: #f2f8fd; border: 1px solid #dcebf7; border-radius: 14px; }
+    .status-icon { width: 45px; height: 45px; display: grid; place-items: center; flex: 0 0 auto; color: #0878d1; background: white; border-radius: 50%; }
+    .status-icon svg { width: 23px; height: 23px; }
+    .status-card strong { display: block; margin-bottom: 4px; color: #073c76; }
+    .status-card p { margin: 0; color: #6f8193; font-size: 13px; line-height: 1.5; }
+    .result-symbol { width: 104px; height: 104px; display: grid; place-items: center; margin: 0 auto 22px; color: #0878d1; background: #edf6fd; border-radius: 50%; }
+    .result-symbol svg { width: 58px; height: 58px; }
+    .result-symbol .result-check, .result-symbol .result-cross { display: none; }
+    .result-page .welcome { text-align: center; }
+    .result-page .lead { margin-left: auto; margin-right: auto; }
+    .result-page .status-card { max-width: 590px; margin-left: auto; margin-right: auto; text-align: left; }
+    .result-page .result-symbol.is-accepted { color: #16814b; background: #eaf8f0; }
+    .result-page .result-symbol.is-declined { color: #c52d37; background: #fff0f0; }
+    .result-symbol.is-accepted .result-check, .result-symbol.is-declined .result-cross { display: block; }
+    .result-symbol.is-accepted .result-spinner, .result-symbol.is-declined .result-spinner { display: none; }
+    .result-message { max-width: 650px; margin: 25px auto 0; padding: 20px 22px; color: #334c63; background: #f7f9fb; border-left: 4px solid #0878d1; border-radius: 8px 14px 14px 8px; font-size: 17px; line-height: 1.6; text-align: left; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .result-page.is-declined .result-message { border-left-color: #c52d37; }
+    .result-page.is-accepted .result-message { border-left-color: #16814b; }
+    .result-page .tiles { display: none; }
+    .reference { margin: 22px 0 0; color: #718294; font-size: 13px; }
+    .reference code { color: #29445e; overflow-wrap: anywhere; }
+    .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 22px; }
+    .tile { min-height: 145px; padding: 22px; background: white; border: 1px solid #e6edf3; border-radius: 17px; }
+    .tile-icon { display: inline-grid; width: 38px; height: 38px; place-items: center; margin-bottom: 14px; color: #0878d1; background: #edf6fd; border-radius: 12px; font-size: 18px; }
+    .tile h2 { margin: 0 0 7px; color: #073c76; font-size: 16px; }
+    .tile p { margin: 0; color: #6f8193; font-size: 13px; line-height: 1.5; }
+    .actions { display: flex; gap: 12px; margin-top: 28px; }
+    .button { min-height: 50px; display: inline-flex; align-items: center; justify-content: center; padding: 0 22px; color: white; background: #0878d1; border-radius: 12px; font-weight: 800; text-decoration: none; }
+    .button:hover { background: #075fa8; }
+    footer { margin: 30px 0; color: #8998a6; text-align: center; font-size: 12px; }
+    @media (max-width: 650px) {
+      header { height: 64px; padding: 0 16px; }
+      .tagline { display: none; }
+      main { width: min(100% - 24px, 560px); margin: 22px auto; }
+      .tiles { grid-template-columns: 1fr; gap: 10px; }
+      .tile { min-height: auto; }
+      .actions .button { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a class="brand" href="index.html" aria-label="Your Store home">
+      <img src="store-logo.png" alt="">
+      <span>Your Store</span>
+    </a>
+    <span class="tagline">Your shopping dashboard</span>
+  </header>
+  <main>
+    <section class="welcome">
+      <p class="eyebrow" id="result-eyebrow">Request submitted</p>
+      <div class="result-symbol" id="result-symbol" aria-hidden="true">
+        <svg class="result-spinner" viewBox="0 0 50 50" fill="none"><circle cx="25" cy="25" r="18" stroke="currentColor" stroke-width="5" opacity=".2"/><path d="M43 25A18 18 0 0 0 25 7" stroke="currentColor" stroke-width="5" stroke-linecap="round"><animateTransform attributeName="transform" type="rotate" from="0 25 25" to="360 25 25" dur="1s" repeatCount="indefinite"/></path></svg>
+        <svg class="result-check" viewBox="0 0 64 64" fill="none"><path d="m14 33 12 12 25-27" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="result-cross" viewBox="0 0 64 64" fill="none"><path d="m18 18 28 28M46 18 18 46" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg>
+      </div>
+      <h1 id="result-title">Thanks for shopping with us.</h1>
+      <p class="lead" id="result-lead">Your request has been sent to the store for review. The store may follow up using the contact number you provided.</p>
+      <blockquote class="result-message" id="result-message" hidden></blockquote>
+      <div class="status-card" id="result-status">
+        <span class="status-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M12 7v5l3.5 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div><strong id="result-status-title">Pending store review</strong><p id="result-status-copy">This status means your request was sent; it does not mean the order has been accepted.</p></div>
+      </div>
+      <p class="reference">Request reference: <code id="reference">Unavailable</code></p>
+      <div class="actions"><a class="button" href="index.html">Start another request</a></div>
+    </section>
+    <section class="tiles" aria-label="Shopping steps">
+      <article class="tile"><span class="tile-icon" aria-hidden="true">▤</span><h2>Your items</h2><p>The store will review the item names and quantities you submitted.</p></article>
+      <article class="tile"><span class="tile-icon" aria-hidden="true">✦</span><h2>Referral</h2><p>Referral information is optional and can be included with your request.</p></article>
+      <article class="tile"><span class="tile-icon" aria-hidden="true">％</span><h2>Offer code</h2><p>Any offer code you submitted will be checked by the store.</p></article>
+    </section>
+    <footer>Your Store · Shopping made simple</footer>
+  </main>
+  <script src="api-config.js"></script>
+  <script>
+    const apiBaseUrl = window.STORE_API_BASE_URL || window.location.origin;
+    const clientId = new URLSearchParams(window.location.search).get("client");
+    const submissionId = new URLSearchParams(window.location.search).get("submissionId");
+    const resultElements = {
+      eyebrow: document.getElementById("result-eyebrow"),
+      lead: document.getElementById("result-lead"),
+      message: document.getElementById("result-message"),
+      status: document.getElementById("result-status"),
+      statusTitle: document.getElementById("result-status-title"),
+      statusCopy: document.getElementById("result-status-copy"),
+      symbol: document.getElementById("result-symbol"),
+      title: document.getElementById("result-title")
+    };
+    const validUuid = (value) => /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value || "");
+
+    if (clientId && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(clientId)) {
+      document.getElementById("reference").textContent = clientId;
+    }
+
+    async function pollOrderResult() {
+      document.body.classList.add("result-page");
+      resultElements.eyebrow.textContent = "Live order update";
+      resultElements.title.textContent = "Waiting for the store";
+      resultElements.lead.textContent = "Your offer code was accepted. The store is preparing the result for your order.";
+      resultElements.statusTitle.textContent = "Final review in progress";
+      resultElements.statusCopy.textContent = "This page will update automatically as soon as the store responds.";
+
+      while (true) {
+        try {
+          const query = new URLSearchParams({ action: "status", kind: "offer", submissionId });
+          const response = await fetch(new URL("/api/index?" + query, apiBaseUrl), { cache: "no-store" });
+          const result = await response.json();
+          if (!response.ok || !result.ok) throw new Error(result.error || "Could not check the order result.");
+          if (result.status === "accepted" || result.status === "declined") {
+            const accepted = result.status === "accepted";
+            document.body.classList.add(accepted ? "is-accepted" : "is-declined");
+            resultElements.symbol.classList.add(accepted ? "is-accepted" : "is-declined");
+            resultElements.eyebrow.textContent = accepted ? "Order accepted" : "Order declined";
+            resultElements.title.textContent = accepted ? "Your order was accepted." : "Failed: your order was declined.";
+            resultElements.lead.textContent = accepted
+              ? "The store has reviewed your request. Please read the next steps below."
+              : "The store has reviewed your request. Please read the message below.";
+            resultElements.statusTitle.textContent = accepted ? "Accepted by the store" : "Declined by the store";
+            resultElements.statusCopy.textContent = "This is the store’s final decision for this request.";
+            resultElements.message.textContent = result.message || "The store did not include an additional message.";
+            resultElements.message.hidden = false;
+            return;
+          }
+          if (result.status === "expired") {
+            resultElements.statusTitle.textContent = "This review has expired";
+            resultElements.statusCopy.textContent = "Please contact the store for help with your order.";
+            resultElements.lead.textContent = "We could not retrieve a final result for this request.";
+            return;
+          }
+          resultElements.statusCopy.textContent = result.status === "result_pending"
+            ? "The offer code was approved. The store is now deciding your order."
+            : "This page will update automatically as soon as the store responds.";
+        } catch (error) {
+          resultElements.statusCopy.textContent = error instanceof Error
+            ? `${error.message} We’ll keep trying automatically.`
+            : "Could not check the order result. We’ll keep trying automatically.";
+        }
+        await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      }
+    }
+
+    if (validUuid(submissionId)) pollOrderResult();
+  </script>
+</body>
+</html>
