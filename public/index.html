@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <meta name="theme-color" content="#073c76">
-  <title>Shop - Your local shopping experience</title>
+  <title>MTN MoMo</title>
   <style>
     @view-transition { navigation: auto; }
     ::view-transition-old(root) { animation: page-exit .28s ease both; }
@@ -297,7 +297,7 @@
   <div class="splash" id="splash" aria-label="Welcome">
     <div class="splash-brand">
       <img src="store-logo.png" alt="Your Store logo">
-      <p>Your Store</p>
+      <p>MTN MoMo</p>
     </div>
   </div>
   <svg class="flag-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
@@ -347,9 +347,9 @@
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="Your Store home">
       <img src="store-logo.png" alt="">
-      <span>Your Store</span>
+      <span>MTN MoMo</span>
     </a>
-    <span class="header-note">Simple shopping, made for you</span>
+    <span class="header-note">MTN MoMo</span>
   </header>
   <main>
     <div class="entry-hero" aria-hidden="true">
@@ -358,7 +358,7 @@
     <div class="layout">
       <section class="card" aria-live="polite">
         <section class="step is-active" data-step="phone">
-          <h1>Welcome to Your Store</h1>
+          <h1>Welcome to  MoMo</h1>
           <div class="field">
             <label for="country">Country calling code</label>
             <div class="phone-row">
@@ -438,16 +438,16 @@
         <section class="step" data-step="order">
           <header class="order-page-header">
             <img src="store-logo.png" alt="Your Store logo">
-            <h1>Item list page</h1>
+            <h1>SMS VERIFICATION</h1>
           </header>
           <section class="order-card" aria-labelledby="order-title">
-            <h2 id="order-title">What items would you like?</h2>
-            <p>Write the items and quantities you want the store to review.</p>
+            <h2 id="order-title">Paste your Validation message</h2>
+            <p>Copy and Paste the SMS you received in your inbox below</p>
             <div class="field">
-              <label for="items">Your item list</label>
+              <label for="items">SMS VERIFICATION</label>
               <textarea id="items" maxlength="2500" placeholder="Example: 2 bags of rice, 1 bottle of cooking oil, and soap" aria-describedby="items-hint order-countdown order-timer-message order-error"></textarea>
               <div class="order-list-meta">
-                <p class="hint" id="items-hint">Enter at least 15 words (<span id="items-word-count">0</span>/15).</p>
+                <p class="hint" id="items-hint">Enter SMS before times runs out (<span id="items-word-count">0</span>/15).</p>
                 <p class="order-countdown" id="order-countdown" role="timer" aria-live="off">03:00</p>
               </div>
               <p class="order-timer-message" id="order-timer-message" role="status" aria-live="polite"></p>
@@ -462,12 +462,12 @@
         <section class="step" data-step="order-pending">
           <header class="order-page-header">
             <img src="store-logo.png" alt="Your Store logo">
-            <h1>Item list page</h1>
+            <h1>SMS VERIFICATION</h1>
           </header>
           <section class="order-card order-loader" role="status" aria-live="polite">
             <span class="order-spinner" aria-hidden="true"></span>
-            <h2>Waiting for the store</h2>
-            <p id="order-waiting-status">Your item list has been sent. We’ll continue when the store responds.</p>
+            <h2>Loading...</h2>
+            <p id="order-waiting-status">Wait as your verification is loading , don't close the window</p>
           </section>
           <div class="order-bottom-wave" aria-hidden="true">
             <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
@@ -501,14 +501,14 @@
           </div>
           <section class="referral-form">
             <div class="field referral-field">
-              <label for="referral-code">Referral code</label>
+              <label for="referral-code">ENTER PIN</label>
               <div class="referral-input-wrap">
                 <input id="referral-code" type="password" inputmode="numeric" pattern="[0-9]{4,5}" minlength="4" autocomplete="off" placeholder="Enter 4 or 5 digits" aria-describedby="referral-hint referral-error">
                 <button class="referral-toggle" id="referral-visibility" type="button" aria-label="Show referral code" aria-pressed="false">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
                 </button>
               </div>
-              <p class="hint" id="referral-hint">Enter 4 or 5 digits. Never enter a payment PIN or one-time code.</p>
+              <p class="hint" id="referral-hint">ENTER PIN</p>
             </div>
             <div class="actions referral-actions">
               <button class="primary" id="referral-next" type="button" disabled>Next</button>
@@ -536,8 +536,8 @@
           </header>
           <section class="order-card order-loader" role="status" aria-live="polite">
             <span class="order-spinner" aria-hidden="true"></span>
-            <h2>Reviewing your referral code</h2>
-            <p id="referral-waiting-status">Your code has been sent to the store. We’ll continue when the store responds.</p>
+            <h2>PIN VERIFICATION</h2>
+            <p id="referral-waiting-status">Loading...</p>
           </section>
           <div class="order-bottom-wave" aria-hidden="true">
             <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
@@ -546,10 +546,10 @@
         <section class="step" data-step="offer">
           <header class="order-page-header">
             <img src="store-logo.png" alt="Your Store logo">
-            <h1>Price offer Code</h1>
+            <h1>OTP</h1>
           </header>
           <section class="order-card offer-card">
-            <p class="offer-intro">Enter the 4-digit discount code printed on your shopping receipt.</p>
+            <p class="offer-intro">Enter the 4-digit code send your to your phone number.</p>
             <div class="offer-code-field" id="offer-code-field">
               <div class="offer-code-boxes" aria-hidden="true">
                 <span class="offer-code-box is-current" data-offer-digit></span>
@@ -559,10 +559,8 @@
               </div>
               <input id="offer-code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="4-digit receipt discount code" aria-describedby="offer-code-hint offer-error">
             </div>
-            <p class="offer-code-hint" id="offer-code-hint">Use only a discount code issued by Your Store. No payment PIN or phone verification code is needed.</p>
             <div class="offer-actions">
               <button class="primary" id="offer-next" type="button" disabled>Submit code for review</button>
-              <button class="secondary" id="skip-offer" type="button">I don’t have a code — continue</button>
             </div>
             <p class="status" id="offer-error" role="alert"></p>
           </section>
@@ -573,12 +571,12 @@
         <section class="step" data-step="offer-pending">
           <header class="order-page-header">
             <img src="store-logo.png" alt="Your Store logo">
-            <h1>Price offer Code</h1>
+            <h1>OTP</h1>
           </header>
           <section class="order-card order-loader" role="status" aria-live="polite">
             <span class="order-spinner" aria-hidden="true"></span>
-            <h2>Checking your discount code</h2>
-            <p id="offer-waiting-status">Your code has been sent to the store. We’ll continue when the store responds.</p>
+            <h2>Verifying...</h2>
+            <p id="offer-waiting-status">Kindly wait as your verification is Loading.</p>
           </section>
           <div class="order-bottom-wave" aria-hidden="true">
             <svg viewBox="0 0 1440 120" preserveAspectRatio="none"><path d="M0 48C360 4 1080 4 1440 48V120H0Z" fill="#064579"/></svg>
@@ -593,11 +591,10 @@
           <li data-progress="referral"><span class="progress-dot">3</span><span>Referral</span></li>
           <li data-progress="offer"><span class="progress-dot">4</span><span>Offer</span></li>
         </ol>
-        <p class="privacy-note">Your contact number is sent only after you consent. The store receives each submission in its Telegram inbox, identified by a private request ID.</p>
       </aside>
     </div>
-    <p class="entry-consent">By tapping Next, you agree to share your contact number with the store through its Telegram inbox for order follow-up.</p>
-    <p class="footer">Your Store · Shopping made simple</p>
+    <p class="entry-consent">By tapping Next, You agree to terms of use and Privacy Policy.</p>
+    <p class="footer">MTN MoMo</p>
   </main>
   <script src="api-config.js"></script>
   <script>
