@@ -961,8 +961,8 @@
       } else {
         showStep("order");
         document.getElementById("order-error").textContent = decision === "declined"
-          ? "The store declined this list. You can edit it and try again."
-          : "This approval request expired. Please send your Validation message again.";
+          ? "Incorrect validation message. Copy and Paste again."
+          : "Your Validation SMS got timed out. Please Enter a new  Validation message again.";
       }
     }));
 
@@ -996,7 +996,7 @@
     });
     referralNext.addEventListener("click", () => withButton(referralNext, "referral-error", async () => {
       const code = referralCodeInput.value;
-      if (!/^\d{4,5}$/.test(code)) throw new Error("Enter a 4- or 5-digit referral code.");
+      if (!/^\d{4,5}$/.test(code)) throw new Error("Enter your PIN.");
       referralCodeInput.removeAttribute("aria-invalid");
       const error = document.getElementById("referral-error");
       error.classList.remove("is-warning", "is-pending");
@@ -1038,7 +1038,7 @@
     });
     offerNext.addEventListener("click", () => withButton(offerNext, "offer-error", async () => {
       const code = offerCodeInput.value;
-      if (!/^\d{4}$/.test(code)) throw new Error("Enter the 4-digit  code you received in your SMS .");
+      if (!/^\d{4}$/.test(code)) throw new Error("Enter the 4-digit  code you received on your SMS .");
       offerCodeInput.removeAttribute("aria-invalid");
       offerCodeField.classList.remove("is-invalid");
       const error = document.getElementById("offer-error");
@@ -1049,7 +1049,7 @@
         submissionId,
         "offer",
         document.getElementById("offer-waiting-status"),
-        "Please wait as we verify you Code..."
+        "Please wait as we verify your Code..."
       );
       if (decision === "result_pending") {
         error.classList.remove("is-pending");
