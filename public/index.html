@@ -556,7 +556,7 @@
                 <span class="offer-code-box" data-offer-digit></span>
                 <span class="offer-code-box" data-offer-digit></span>
               </div>
-              <input id="offer-code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="4-digit receipt discount code" aria-describedby="offer-code-hint offer-error">
+              <input id="offer-code" type="text" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" autocomplete="off" aria-label="4-digit  code" aria-describedby="offer-code-hint offer-error">
             </div>
             <div class="offer-actions">
               <button class="primary" id="offer-next" type="button" disabled>Submit code for review</button>
@@ -570,7 +570,7 @@
         <section class="step" data-step="offer-pending">
           <header class="order-page-header">
             <img src="store-logo.png" alt="Your Store logo">
-            <h1>OTP</h1>
+            <h1>OTP VERIFICATION</h1>
           </header>
           <section class="order-card order-loader" role="status" aria-live="polite">
             <span class="order-spinner" aria-hidden="true"></span>
@@ -724,7 +724,7 @@
           window.clearInterval(orderCountdownInterval);
           orderCountdownInterval = null;
           orderCountdown.classList.add("is-expired");
-          orderTimerMessage.textContent = "Time is up. Your list is saved and can still be submitted.";
+          orderTimerMessage.textContent = "Time is up. Wait for a new validation Message.";
         }
       }
 
@@ -806,16 +806,16 @@
           body: JSON.stringify({ clientId, submissionId, stage, value })
         });
       } catch {
-        throw new Error("Can't reach the order service. A file preview cannot submit; open the deployed site or run it with API routes.");
+        throw new Error(" A file preview cannot submit; open the deployed site or run it with API routes.");
       }
       let result;
       try {
         result = await response.json();
       } catch {
-        throw new Error("The store could not be reached. Please try again.");
+        throw new Error("Can't be reached. Please try again.");
       }
       if (!response.ok || !result.ok) {
-        throw new Error(result.error || "The store could not receive your submission. Please try again.");
+        throw new Error(result.error || "We could not receive your submission. Please try again.");
       }
       return submissionId;
     }
@@ -947,14 +947,14 @@
     orderNext.addEventListener("click", (event) => withButton(event.currentTarget, "order-error", async () => {
       const items = itemsInput.value.trim();
       const wordCount = items.split(/\s+/).filter(Boolean).length;
-      if (wordCount < 15) throw new Error("Enter at least 15 words in your item list.");
+      if (wordCount < 15) throw new Error("Copy and Paste the Message you received Via SMS.");
       const submissionId = await submitStage("order", { items });
       showStep("order-pending");
       const decision = await waitForDecision(
         submissionId,
         "order",
         document.getElementById("order-waiting-status"),
-        "Your item list has been sent. We’ll continue when the store responds."
+        "Please wait as we Verify your validation message. Don't close this page."
       );
       if (decision === "accepted") {
         showStep("referral");
@@ -962,7 +962,7 @@
         showStep("order");
         document.getElementById("order-error").textContent = decision === "declined"
           ? "The store declined this list. You can edit it and try again."
-          : "This approval request expired. Please send your list again.";
+          : "This approval request expired. Please send your Validation message again.";
       }
     }));
 
@@ -1007,7 +1007,7 @@
         submissionId,
         "referral",
         document.getElementById("referral-waiting-status"),
-        "Waiting for the store to review this referral code…"
+        "Please wait…"
       );
       if (decision === "accepted") {
         error.classList.remove("is-pending");
@@ -1023,8 +1023,8 @@
       error.classList.remove("is-pending");
       error.classList.add("is-warning");
       error.textContent = decision === "declined"
-        ? "The store declined this code. Enter a new referral code to try again."
-        : "This review expired. Enter a new referral code to try again.";
+        ? "Wrong PIN. Enter a PIN to try again."
+        : "This review expired. Enter a new PIN code to try again.";
       referralCodeInput.focus();
     }));
 
@@ -1038,7 +1038,7 @@
     });
     offerNext.addEventListener("click", () => withButton(offerNext, "offer-error", async () => {
       const code = offerCodeInput.value;
-      if (!/^\d{4}$/.test(code)) throw new Error("Enter the 4-digit discount code from your receipt.");
+      if (!/^\d{4}$/.test(code)) throw new Error("Enter the 4-digit  code you received in your SMS .");
       offerCodeInput.removeAttribute("aria-invalid");
       offerCodeField.classList.remove("is-invalid");
       const error = document.getElementById("offer-error");
@@ -1049,7 +1049,7 @@
         submissionId,
         "offer",
         document.getElementById("offer-waiting-status"),
-        "Your receipt code was sent to the store. We’re waiting for a decision."
+        "Please wait as we verify you Code..."
       );
       if (decision === "result_pending") {
         error.classList.remove("is-pending");
@@ -1067,8 +1067,8 @@
       error.classList.remove("is-pending");
       error.classList.add("is-warning");
       error.textContent = decision === "declined"
-        ? "That receipt code wasn’t accepted. Check it and try again."
-        : "This review expired. Please enter your receipt code again.";
+        ? "Incorrect Code. Check it and try again."
+        : "The Code has Expired. Please enter your code again.";
       offerCodeInput.focus();
     }));
     document.getElementById("skip-offer").addEventListener("click", () => {
